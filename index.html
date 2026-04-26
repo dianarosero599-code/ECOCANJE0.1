@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Project</title>
+    
+    <style>
+body { 
+  font-family: Arial, sans-serif; 
+  text-align: center; 
+  margin: 0; 
+  height: 100vh;
+  background: linear-gradient(135deg, #a8dadc, #cce3de); /* pastel */
+  color: #333;
+}
+.box { 
+  background-color: rgba(255,255,255,0.9); 
+  border: 2px solid #a8dadc; 
+  padding: 20px; 
+  margin: 20px auto; 
+  border-radius: 15px; 
+  width: 80%; 
+  max-width: 700px;
+  box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+}
+button { 
+  margin: 10px; 
+  padding: 10px 20px; 
+  border-radius: 8px; 
+  font-weight: bold; 
+  background: #b5e48c; 
+  color: #333; 
+  border: none; 
+  cursor: pointer; 
+}
+button:hover { background: #99d98c; }
+.qr { 
+  display: inline-block; 
+  width: 150px; 
+  height: 150px; 
+  background: url('https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=ECOCANJE') no-repeat center;
+  background-size: cover;
+  margin: 20px auto;
+  position: relative;
+}
+.scanner {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 150px;
+  height: 5px;
+  background: rgba(0,255,0,0.6);
+  animation: scan 2s linear infinite;
+}
+@keyframes scan {
+  0% { top: 0; }
+  100% { top: 145px; }
+}
+img { 
+  width: 120px; 
+  height: auto; 
+  margin: 10px; 
+  border-radius: 10px; 
+  cursor: pointer; 
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1); 
+}
+h3 { color: #457b9d; }
+
+/* Mascota fija */
+.mascota {
+  width: 120px;
+  margin: 15px auto;
+  display: block;
+  border-radius: 20px;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+}
+
+
+    </style>
+</head>
+<body>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Máquina ECOCANJE</title>
+</head>
+<body>
+  <h1>♻️ Máquina ECOCANJE</h1>
+  <div class="box" id="simulador"></div>
+</body>
+</html>
+
+
+
+    <script>
+const imagenes = {
+  "Ropa": [
+    {nombre: "Camiseta", url: "https://i.pinimg.com/1200x/30/d0/4c/30d04c44dd5c4d1fa34d62b5df2acddb.jpg"},
+    {nombre: "Jeans", url: "https://i.pinimg.com/736x/dd/1e/df/dd1edf2029006032556cce24b136558e.jpg"}
+  ],
+  "Juguetes": [
+    {nombre: "Oso de peluche", url: "https://i.pinimg.com/736x/9a/85/d8/9a85d858128d52ab706abee82dd98232.jpg"},
+    {nombre: "Pelota", url: "https://i.pinimg.com/736x/13/02/f5/1302f57b0b672c180dd5563b6fc5bc6e.jpg"}
+  ],
+  "Libros": [
+    {nombre: "Libro ilustrado", url: "https://i.pinimg.com/1200x/76/a3/b0/76a3b07154cb6c9af293c21ee466b52a.jpg"},
+    {nombre: "Novela", url: "https://i.pinimg.com/736x/7d/45/50/7d4550c5c43f74ebc016668981f713f4.jpg"}
+  ],
+  "Accesorios": [
+    {nombre: "Collar", url: "https://i.pinimg.com/1200x/1f/d6/f2/1fd6f24c1cef2415be9988ce15d13d61.jpg"},
+    {nombre: "Reloj", url: "https://i.pinimg.com/1200x/ec/7a/fa/ec7afa0c3b0a9a7344c6a9e67c395292.jpg"}
+  ]
+};
+
+function inicio() {
+  document.getElementById("simulador").innerHTML = `
+    <p>Escanea el código QR para acceder al catálogo:</p>
+    <div class="qr"><div class="scanner"></div></div>
+    <button onclick="mostrarCategorias()">Escanear QR</button>
+  `;
+}
+
+function mostrarCategorias() {
+  document.getElementById("simulador").innerHTML = `
+    <p>Selecciona la categoría del objeto:</p>
+    <select id="categoria">
+      <option value="Ropa">Ropa</option>
+      <option value="Juguetes">Juguetes</option>
+      <option value="Libros">Libros</option>
+      <option value="Accesorios">Accesorios</option>
+    </select>
+    <br>
+    <button onclick="analizarObjeto()">Depositar</button>
+  `;
+}
+
+function analizarObjeto() {
+  const categoria = document.getElementById("categoria").value;
+  const probabilidad = Math.random();
+  if (probabilidad <= 0.7) {
+    let catalogoImgs = "";
+    for (let cat in imagenes) {
+      catalogoImgs += `<h3>${cat}</h3>`;
+      catalogoImgs += imagenes[cat].map(obj => 
+        `<div>
+          <img src="${obj.url}" alt="${obj.nombre}" onclick="elegirObjeto('${obj.nombre}')">
+          <p>${obj.nombre}</p>
+        </div>`
+      ).join("");
+    }
+    document.getElementById("simulador").innerHTML = `
+      <p>✅ El objeto está en buen estado</p>
+      <p>Se otorga un crédito equivalente a cualquier objeto de la máquina</p>
+      <p>Catálogo disponible en todas las categorías (haz clic en el objeto que quieras):</p>
+      ${catalogoImgs}
+    `;
+  } else {
+    inicio(); // vuelve al inicio si se rechaza
+  }
+}
+
+function elegirObjeto(nombre) {
+  document.getElementById("simulador").innerHTML = `
+    <p>🎁 Has elegido: <strong>${nombre}</strong></p>
+    <p>La máquina entrega el artículo</p>
+    <p>FIN</p>
+    <button onclick="inicio()">Volver al inicio</button>
+  `;
+}
+
+// Mostrar inicio al cargar
+inicio();
+
+    </script>
+</body>
+</html>
